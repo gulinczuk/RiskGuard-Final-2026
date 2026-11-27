@@ -1,0 +1,34 @@
+|--- horas_desde_manutencao <= 378.50
+|   |--- vibracao <= 10.11
+|   |   |--- temperatura_motor <= 94.52
+|   |   |   |--- pressao_oleo <= 3.32
+|   |   |   |   |--- class: BAIXO
+|   |   |   |--- pressao_oleo >  3.32
+|   |   |   |   |--- class: BAIXO
+|   |   |--- temperatura_motor >  94.52
+|   |   |   |--- vibracao <= 9.51
+|   |   |   |   |--- class: MEDIO
+|   |   |   |--- vibracao >  9.51
+|   |   |   |   |--- class: BAIXO
+|   |--- vibracao >  10.11
+|   |   |--- temperatura_motor <= 77.41
+|   |   |   |--- class: BAIXO
+|   |   |--- temperatura_motor >  77.41
+|   |   |   |--- pressao_oleo <= 3.52
+|   |   |   |   |--- class: MEDIO
+|   |   |   |--- pressao_oleo >  3.52
+|   |   |   |   |--- class: MEDIO
+|--- horas_desde_manutencao >  378.50
+|   |--- vibracao <= 17.76
+|   |   |--- temperatura_motor <= 106.54
+|   |   |   |--- class: MEDIO
+|   |   |--- temperatura_motor >  106.54
+|   |   |   |--- horas_desde_manutencao <= 402.00
+|   |   |   |   |--- class: MEDIO
+|   |   |   |--- horas_desde_manutencao >  402.00
+|   |   |   |   |--- class: ALTO
+|   |--- vibracao >  17.76
+|   |   |--- temperatura_motor <= 90.84
+|   |   |   |--- class: MEDIO
+|   |   |--- temperatura_motor >  90.84
+|   |   |   |--- class: ALTO

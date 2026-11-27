@@ -1,0 +1,8 @@
+caso,temperatura_motor,vibracao,pressao_oleo,umidade,horas_desde_manutencao
+falha_sensor_temp,,8,4,50,100
+temp_acima_limite,180,8,4,50,100
+temp_negativa,-5,8,4,50,100
+vibracao_acima_limite,80,75,4,50,100
+pressao_acima_limite,80,8,12,50,100
+umidade_acima_100,80,8,4,140,100
+valor_texto,ERR,8,4,50,100

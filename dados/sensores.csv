@@ -1,0 +1,11 @@
+id_sensor,tipo,id_equipamento
+SEN-001,temperatura_motor,EQP-001
+SEN-002,vibracao,EQP-002
+SEN-003,pressao_oleo,EQP-003
+SEN-004,umidade,EQP-004
+SEN-005,temperatura_motor,EQP-005
+SEN-006,vibracao,EQP-006
+SEN-007,pressao_oleo,EQP-007
+SEN-008,umidade,EQP-008
+SEN-009,temperatura_motor,EQP-009
+SEN-010,vibracao,EQP-010

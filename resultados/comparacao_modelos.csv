@@ -1,0 +1,9 @@
+Modelo,Acuracia (hold-out),F1 macro (hold-out),Recall ALTO (hold-out),CV-5 acuracia media,CV-5 desvio,LOEO acuracia,LOEO F1 macro,LOEO recall ALTO
+Baseline (classe majoritaria),0.4056,0.1924,0.0,0.405,0.0041,0.105,0.0633,0.0
+Regra Lambda (so temperatura),0.8056,0.8055,0.84,,,0.81,0.81,0.8571
+Regressao Logistica,0.9667,0.9647,1.0,0.9633,0.0125,0.9633,0.9629,1.0
+KNN (k=7),0.9444,0.9435,1.0,0.935,0.0207,0.9283,0.9294,1.0
+Arvore de Decisao (prof. 4),0.9222,0.9256,1.0,0.92,0.0172,0.9117,0.9142,0.9762
+Random Forest,0.9833,0.9834,1.0,0.9517,0.0097,0.9533,0.9536,0.9881
+Gradient Boosting,0.9667,0.9655,1.0,0.9417,0.0279,0.9483,0.9498,0.9881
+MLP (32-16),0.9667,0.9644,1.0,0.9767,0.0122,0.9783,0.9778,0.9881

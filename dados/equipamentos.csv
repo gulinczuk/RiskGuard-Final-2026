@@ -1,0 +1,11 @@
+id_equipamento,tipo,modelo,id_cliente,local_instalacao
+EQP-001,trator,John Deere 7230J,CLI-001,Fazenda Boa Vista - Talhao 3
+EQP-002,colheitadeira,Case IH 8250,CLI-001,Fazenda Boa Vista - Talhao 5
+EQP-003,trator,New Holland T7.245,CLI-002,Fazenda Santa Clara - Talhao 1
+EQP-004,pulverizador,Jacto Uniport 3030,CLI-002,Fazenda Santa Clara - Talhao 2
+EQP-005,plantadeira,Stara Absolut 2,CLI-003,Fazenda Terra Fertil - Talhao 7
+EQP-006,pivo_irrigacao,Valley 8000,CLI-003,Fazenda Terra Fertil - Talhao 9
+EQP-007,colheitadeira,John Deere S780,CLI-004,Fazenda Cerrado Alto - Talhao 4
+EQP-008,pulverizador,Case IH Patriot 350,CLI-004,Fazenda Cerrado Alto - Talhao 4
+EQP-009,pivo_irrigacao,Lindsay Zimmatic,CLI-005,Sitio Campos do Sul - Talhao 2
+EQP-010,trator,Massey Ferguson 7719,CLI-005,Sitio Campos do Sul - Talhao 6

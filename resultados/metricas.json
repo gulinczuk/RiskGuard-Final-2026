@@ -1,0 +1,124 @@
+{
+  "hold_out": {
+    "Baseline (classe majoritaria)": {
+      "acuracia": 0.40555555555555556,
+      "f1_macro": 0.19235836627140976,
+      "recall_ALTO": 0.0
+    },
+    "Regra Lambda (so temperatura)": {
+      "acuracia": 0.8055555555555556,
+      "f1_macro": 0.8054571690935327,
+      "recall_ALTO": 0.84
+    },
+    "Regressao Logistica": {
+      "acuracia": 0.9666666666666667,
+      "f1_macro": 0.9646927146927147,
+      "recall_ALTO": 1.0
+    },
+    "KNN (k=7)": {
+      "acuracia": 0.9444444444444444,
+      "f1_macro": 0.9435286935286936,
+      "recall_ALTO": 1.0
+    },
+    "Arvore de Decisao (prof. 4)": {
+      "acuracia": 0.9222222222222223,
+      "f1_macro": 0.9255545452504435,
+      "recall_ALTO": 1.0
+    },
+    "Random Forest": {
+      "acuracia": 0.9833333333333333,
+      "f1_macro": 0.9833743881634541,
+      "recall_ALTO": 1.0
+    },
+    "Gradient Boosting": {
+      "acuracia": 0.9666666666666667,
+      "f1_macro": 0.9655375675546415,
+      "recall_ALTO": 1.0
+    },
+    "MLP (32-16)": {
+      "acuracia": 0.9666666666666667,
+      "f1_macro": 0.9644314589520069,
+      "recall_ALTO": 1.0
+    }
+  },
+  "loeo": {
+    "Baseline (classe majoritaria)": {
+      "acuracia": 0.105,
+      "f1_macro": 0.06334841628959276,
+      "recall_ALTO": 0.0
+    },
+    "Regra Lambda (so temperatura)": {
+      "acuracia": 0.81,
+      "f1_macro": 0.810006495391116,
+      "recall_ALTO": 0.8571428571428571
+    },
+    "Regressao Logistica": {
+      "acuracia": 0.9633333333333334,
+      "f1_macro": 0.9629457588927993,
+      "recall_ALTO": 1.0
+    },
+    "KNN (k=7)": {
+      "acuracia": 0.9283333333333333,
+      "f1_macro": 0.9294117772503939,
+      "recall_ALTO": 1.0
+    },
+    "Arvore de Decisao (prof. 4)": {
+      "acuracia": 0.9116666666666666,
+      "f1_macro": 0.9142017043323284,
+      "recall_ALTO": 0.9761904761904762
+    },
+    "Random Forest": {
+      "acuracia": 0.9533333333333334,
+      "f1_macro": 0.9536330149423837,
+      "recall_ALTO": 0.9880952380952381
+    },
+    "Gradient Boosting": {
+      "acuracia": 0.9483333333333334,
+      "f1_macro": 0.949837860863188,
+      "recall_ALTO": 0.9880952380952381
+    },
+    "MLP (32-16)": {
+      "acuracia": 0.9783333333333334,
+      "f1_macro": 0.9777775907995494,
+      "recall_ALTO": 0.9880952380952381
+    }
+  },
+  "ablacao": {
+    "Todas as 5 variaveis": {
+      "holdout": 0.9833333333333333,
+      "loeo": 0.9533333333333334
+    },
+    "Sem umidade": {
+      "holdout": 0.9833333333333333,
+      "loeo": 0.9566666666666667
+    },
+    "Sem horas_desde_manutencao": {
+      "holdout": 0.9666666666666667,
+      "loeo": 0.9566666666666667
+    },
+    "So temperatura": {
+      "holdout": 0.7944444444444444,
+      "loeo": 0.735
+    }
+  },
+  "loeo_por_equipamento_rf": {
+    "EQP-001": 1.0,
+    "EQP-002": 0.85,
+    "EQP-003": 0.967,
+    "EQP-004": 0.967,
+    "EQP-005": 0.933,
+    "EQP-006": 1.0,
+    "EQP-007": 0.967,
+    "EQP-008": 0.917,
+    "EQP-009": 1.0,
+    "EQP-010": 0.933
+  },
+  "importancia": {
+    "umidade": -0.000740740740740753,
+    "pressao_oleo": 0.06888888888888885,
+    "temperatura_motor": 0.21629629629629626,
+    "horas_desde_manutencao": 0.2283333333333333,
+    "vibracao": 0.2842592592592592
+  },
+  "n": 600
+}
