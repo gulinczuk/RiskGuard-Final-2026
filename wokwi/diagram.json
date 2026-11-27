@@ -1,0 +1,5 @@
+cd ~/riskguard
+pbpaste > wokwi/diagram.json
+git add wokwi/diagram.json
+git commit -m "Passo 2: layout final do circuito no Wokwi"
+git push
