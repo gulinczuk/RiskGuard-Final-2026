@@ -1,0 +1,7 @@
+Modelo,Acc padrao,F1 padrao,Recall ALTO padrao,Acc ajustado,F1 ajustado,Recall ALTO ajustado,Melhores hiperparametros (busca final)
+Regressao Logistica,0.9633,0.9629,1.0,0.9867,0.9863,0.9881,"{""C"": 100}"
+KNN,0.9283,0.9294,1.0,0.925,0.9264,1.0,"{""n_neighbors"": 5, ""weights"": ""uniform""}"
+Arvore de Decisao,0.9117,0.9142,0.9762,0.9217,0.922,0.9405,"{""max_depth"": 6, ""min_samples_leaf"": 5}"
+Random Forest,0.9533,0.9536,0.9881,0.9517,0.9518,0.9821,"{""max_depth"": 8, ""n_estimators"": 300}"
+Gradient Boosting,0.9483,0.9498,0.9881,0.95,0.9512,0.9821,"{""learning_rate"": 0.05, ""max_depth"": 3, ""n_estimators"": 200}"
+MLP,0.9783,0.9778,0.9881,0.975,0.974,0.994,"{""alpha"": 0.0001, ""hidden_layer_sizes"": [16]}"

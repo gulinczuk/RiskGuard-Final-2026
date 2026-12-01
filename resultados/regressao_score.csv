@@ -1,0 +1,4 @@
+Modelo,MAE,RMSE,R2,Acuracia da classe derivada,Recall ALTO derivado
+Regressao Linear (Ridge),0.961,1.4017,0.9969,0.985,0.9821
+Random Forest (regressor),1.3726,1.9043,0.9944,0.9633,0.994
+Gradient Boosting (regressor),1.1185,1.5387,0.9963,0.9783,1.0

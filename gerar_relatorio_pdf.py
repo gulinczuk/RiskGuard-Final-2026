@@ -23,7 +23,8 @@ SPRINT3 = ("Na Sprint 3 (3º entregável de Machine Learning & Modelling, em gru
            "modelagem do CRISP-DM para um problema de <b>risco de crédito</b>: predição de inadimplência em crédito pessoal, com 1.500 registros simulados e 11 variáveis. "
            "Foram treinados Regressão Logística, Random Forest e KNN, com holdout estratificado 80/20, class_weight='balanced' para o desbalanceamento (~70/30), "
            "ajuste de hiperparâmetros por GridSearchCV (5 folds, otimizando F1-score) e interpretação por importância de variáveis e coeficientes. "
-           "A Regressão Logística teve o melhor equilíbrio entre Precision e Recall. Repositório: github.com/gulinczuk/entregavel-ML-sprint3.")
+           "A Regressão Logística teve o melhor equilíbrio entre Precision e Recall. Repositório: github.com/gulinczuk/entregavel-ML-sprint3. "
+           "<b>Nesta Sprint 4, o autor deu continuidade ao projeto individualmente</b>, pois os demais integrantes não permaneceram no grupo.")
 LOGO_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "riskguard_logo.png")  # opcional
 # ------------------------------
 BASE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(BASE, "resultados")
@@ -32,6 +33,11 @@ tab = pd.read_csv(os.path.join(R, "comparacao_modelos.csv"))
 abl = pd.read_csv(os.path.join(R, "ablacao_variaveis.csv"), index_col=0)
 imp = pd.read_csv(os.path.join(R, "importancia_permutacao_rf.csv"), index_col=0).iloc[:, 0]
 eq = pd.read_csv(os.path.join(R, "loeo_por_equipamento_rf.csv"), index_col=0).iloc[:, 0]
+tun = pd.read_csv(os.path.join(R, "tuning_aninhado.csv")).set_index("Modelo")
+lim = pd.read_csv(os.path.join(R, "limiar_alto.csv")).set_index("limiar")
+reg = pd.read_csv(os.path.join(R, "regressao_score.csv")).set_index("Modelo")
+aj = json.load(open(os.path.join(R, "ajuste_resumo.json"), encoding="utf-8"))
+T_OPT = aj["limiar_otimo"]
 
 H1 = ParagraphStyle("H1", fontName="Helvetica-Bold", fontSize=15, leading=18, spaceBefore=10, spaceAfter=2, textColor=PRETO)
 H2 = ParagraphStyle("H2", fontName="Helvetica-Bold", fontSize=11, leading=14, spaceBefore=8, spaceAfter=3, textColor=PRETO)
@@ -74,14 +80,18 @@ S = []
 
 # ------------------------------ CAPA
 S += [Spacer(1, 2.5*cm)]
-S.append(Image(LOGO_PNG, width=7*cm, height=7*cm*0.28) if os.path.exists(LOGO_PNG) else logo_drawing())
-S += [Spacer(1, 2*cm),
+def _logo():
+    from PIL import Image as PI
+    w, h = PI.open(LOGO_PNG).size; larg = 6.5*cm
+    im = Image(LOGO_PNG, width=larg, height=larg*h/w); im.hAlign = 'LEFT'; return im
+S.append(_logo() if os.path.exists(LOGO_PNG) else logo_drawing())
+S += [Spacer(1, 1.2*cm),
       Paragraph("PREVISÃO DE RISCO EM EQUIPAMENTOS AGRÍCOLAS COM MACHINE LEARNING", ParagraphStyle("T", fontName="Helvetica-Bold", fontSize=24, leading=28)),
       Spacer(1, 6), Table([[""]], colWidths=[6*cm], rowHeights=[5], style=[("BACKGROUND", (0,0), (-1,-1), VERM)]), Spacer(1, 10),
       Paragraph("Relatório técnico - comparação de modelos, validação e lições aprendidas", ParagraphStyle("S", fontName="Helvetica", fontSize=12, leading=16, textColor=colors.HexColor("#333333"))),
-      Spacer(1, 3.5*cm)]
+      Spacer(1, 1.6*cm)]
 for l in [f"<b>Autor:</b> {AUTOR} - {RM}", f"<b>Disciplina:</b> {DISCIPLINA}", "<b>Cliente:</b> Sompo Seguros - Challenge Sprint 4 (FIAP)",
-          "<b>Data:</b> 26/11/2026", f"<b>Repositório:</b> {GITHUB}"]:
+          "<b>Data:</b> 30/11/2026", f"<b>Repositório:</b> {GITHUB}"]:
     S.append(Paragraph(l, ParagraphStyle("C", parent=P, fontSize=11, leading=17, alignment=0)))
 S.append(PageBreak())
 
@@ -135,7 +145,7 @@ t.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), PRETO), ("FONTNAME", (0,1),
     ("ALIGN", (1,0), (-1,-1), "CENTER"), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F3F3F3")]),
     ("LINEBELOW", (0,0), (-1,-1), 0.25, colors.HexColor("#CCCCCC")), ("BACKGROUND", (0, best+1), (-1, best+1), colors.HexColor("#FBE3E5"))]))
 S.append(t)
-S.append(Paragraph("<b>Tabela 1.</b> Comparação dos modelos (linha destacada = melhor acurácia em LOEO). O desempenho do baseline em LOEO (10,5%) é um artefato esperado: "
+S.append(Paragraph("<b>Tabela 1.</b> Comparação dos modelos com hiperparâmetros padrão (linha destacada = melhor acurácia em LOEO). O desempenho do baseline em LOEO (10,5%) é um artefato esperado: "
     "ao retirar um equipamento de perfil homogêneo, a classe majoritária do treino deixa de coincidir com a do teste; use o valor do hold-out (40,6%) como piso de referência.", LEG))
 S.append(fig("g2_comparacao.png", 12.5, "<b>Figura 2.</b> F1 macro por modelo nas duas validações. Todos os modelos treinados ficam entre 91% e 98% e superam com folga a regra só de temperatura (cerca de 81%). "
     "A queda do hold-out para o LOEO é pequena (no máximo cerca de 3 pontos percentuais), indicando que os modelos generalizam para equipamentos novos."))
@@ -143,7 +153,7 @@ L = tab.set_index("Modelo")
 S.append(Paragraph("<b>Principais achados.</b>", P))
 S += bul([f"<b>Ganho sobre a regra simples:</b> a Regra Lambda (só temperatura) atinge {pct(L.loc['Regra Lambda (so temperatura)','LOEO acuracia'])} em LOEO; a Regressão Logística chega a {pct(L.loc['Regressao Logistica','LOEO acuracia'])} e o MLP a {pct(L.loc['MLP (32-16)','LOEO acuracia'])}. "
           "Usar as quatro variáveis relevantes eleva a acurácia em cerca de 15 a 17 pontos percentuais.",
-          f"<b>Melhor generalização:</b> MLP ({pct(L.loc['MLP (32-16)','LOEO acuracia'])}) e Regressão Logística ({pct(L.loc['Regressao Logistica','LOEO acuracia'])}). O Random Forest foi o melhor no hold-out ({pct(L.loc['Random Forest','Acuracia (hold-out)'])}), "
+          f"<b>Melhor generalização (hiperparâmetros padrão):</b> MLP ({pct(L.loc['MLP (32-16)','LOEO acuracia'])}) e Regressão Logística ({pct(L.loc['Regressao Logistica','LOEO acuracia'])}). O Random Forest foi o melhor no hold-out ({pct(L.loc['Random Forest','Acuracia (hold-out)'])}), "
           f"mas caiu para {pct(L.loc['Random Forest','LOEO acuracia'])} em LOEO. Com apenas 600 linhas e desvios de 1 a 3 p.p. na validação cruzada, as diferenças entre os três ou quatro melhores modelos <b>não são estatisticamente conclusivas</b>.",
           "<b>Segurança operacional:</b> o recall da classe ALTO é de 97,6% a 100% em todos os modelos treinados (98,8% ou mais nos modelos recomendados), ou seja, quase nenhum equipamento crítico passa despercebido. Esse é o indicador mais relevante para a Sompo, pois um falso negativo em ALTO é o erro mais custoso."])
 S.append(fig("g3_confusao.png", 7.0, "<b>Figura 3.</b> Matriz de confusão do Random Forest em LOEO. Os erros se concentram entre classes vizinhas (BAIXO/MEDIO e MEDIO/ALTO), perto das fronteiras 40 e 70 do score; "
@@ -158,22 +168,97 @@ S.append(fig("g5_loeo_equipamento.png", 11.5, f"<b>Figura 5.</b> Acurácia do Ra
     "cujas leituras ficam próximas à fronteira BAIXO/MEDIO; os equipamentos críticos (EQP-003, 007 e 008, em vermelho) ficam acima de 91%."))
 S.append(Paragraph("<b>Modelo interpretável.</b> A árvore de decisão de profundidade 4 (92,2% de acurácia no hold-out) aprendeu regras legíveis, como: <i>horas desde a manutenção &gt; 378 e vibração &gt; 17,8 mm/s "
     "e temperatura &gt; 90,8 °C resulta em ALTO</i>. Isso permite explicar o alerta a um gestor de frota sem recorrer ao modelo mais complexo (regras completas em <i>resultados/arvore_regras.txt</i>).", P))
-S.append(Paragraph("<b>Modelo recomendado.</b> Para uso explicável, recomenda-se a <b>Regressão Logística</b> (96,3% em LOEO, 100% de recall em ALTO, coeficientes interpretáveis, treino instantâneo). "
-    "O <b>MLP</b> (97,8% em LOEO) é o candidato a ganho de acurácia e será aprofundado no Passo 7. Os três modelos finais (Random Forest, Regressão Logística e MLP) estão salvos em <i>resultados/*.joblib</i>.", P))
+
+def _tab(rows, widths, destaque=None):
+    t = Table(rows, colWidths=widths, repeatRows=1)
+    st = [("BACKGROUND", (0,0), (-1,0), PRETO), ("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ALIGN", (1,0), (-1,-1), "CENTER"),
+          ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F3F3F3")]),
+          ("LINEBELOW", (0,0), (-1,-1), 0.25, colors.HexColor("#CCCCCC"))]
+    if destaque is not None: st.append(("BACKGROUND", (0, destaque), (-1, destaque), colors.HexColor("#FBE3E5")))
+    t.setStyle(TableStyle(st)); return t
+_hd = lambda h: Paragraph(f"<b>{h}</b>", ParagraphStyle("hh", parent=CELL, textColor=colors.white, alignment=1))
+_nm = {"Regressao Logistica": "Regressão Logística", "Arvore de Decisao": "Árvore de Decisão"}
+def _hp(txt):
+    d = json.loads(txt); return ", ".join(f"{k}={('×'.join(map(str, v)) if isinstance(v, list) else v)}" for k, v in d.items())
+
+S.append(Paragraph("Ajuste de hiperparâmetros (GridSearchCV aninhado)", H2))
+S.append(Paragraph("Seguindo a abordagem elogiada na Sprint 3, os seis modelos passaram por <b>GridSearchCV otimizando o F1 macro</b>. A diferença é que aqui o ajuste é <b>aninhado</b>: "
+    "para cada equipamento deixado de fora (laço externo, LOEO), os hiperparâmetros são escolhidos apenas nos outros nove, com validação interna por grupos de equipamentos (GroupKFold, 3 dobras). "
+    "Assim, a métrica reportada nunca vê o equipamento usado no teste e não é inflada pela própria busca.", P))
+_r = [[_hd(h) for h in ["Modelo", "Acurácia\npadrão", "Acurácia\najustado", "F1 macro\najustado", "Recall ALTO\najustado", "Melhores hiperparâmetros"]]]
+_ord = tun["Acc ajustado"].sort_values(ascending=False).index.tolist()
+for n in _ord:
+    r = tun.loc[n]; _r.append([Paragraph(_nm.get(n, n), CELLB), pct(r["Acc padrao"]), pct(r["Acc ajustado"]), pct(r["F1 ajustado"]), pct(r["Recall ALTO ajustado"]), Paragraph(_hp(r["Melhores hiperparametros (busca final)"]), CELL)])
+S.append(_tab(_r, [3.3*cm, 1.9*cm, 1.9*cm, 1.9*cm, 2.2*cm, 5.8*cm], destaque=1))
+_g = tun.loc["Regressao Logistica"]
+S.append(Paragraph(f"<b>Tabela 3.</b> Desempenho em leave-one-equipment-out com hiperparâmetros padrão e ajustados (estimativa aninhada). Hiperparâmetros da coluna final: busca final nos 600 dados. "
+    f"<b>Interpretação:</b> só a Regressão Logística ganhou de forma material, de {pct(_g['Acc padrao'])} para {pct(_g['Acc ajustado'])}: com C=100 a regularização praticamente some, o que faz sentido porque o score é, por construção, "
+    "uma combinação quase linear das variáveis. Nos demais modelos as variações ficam em torno de 1 ponto percentual, para cima ou para baixo, ou seja, o ajuste não mudou o resultado de forma relevante.", LEG))
+
+S.append(Paragraph("Ajuste do limiar de decisão para a classe ALTO", H2))
+_p5, _po = lim.loc[0.5], lim.loc[T_OPT]
+S.append(Paragraph(f"Como o recall de ALTO é o indicador mais importante para a seguradora, o limiar padrão de 0,5 foi revisto. Com a Regressão Logística ajustada, o alerta ALTO é emitido quando a probabilidade estimada de ALTO é maior ou igual ao limiar; "
+    f"caso contrário, vale a classe mais provável entre BAIXO e MEDIO. No limiar 0,5 há {int(_p5['falsos_negativos'])} ALTO não detectados e {int(_p5['falsos_alarmes'])} falsos alarmes (precision e recall de {pct(_p5['recall_ALTO'])}). "
+    f"Assumindo, a título de <b>hipótese ilustrativa</b>, que perder um equipamento ALTO custa 5 vezes mais que um falso alarme, o limiar de menor custo é <b>{T_OPT:.2f}</b>: "
+    f"{int(_po['falsos_negativos'])} ALTO não detectados, {int(_po['falsos_alarmes'])} falsos alarmes (recall {pct(_po['recall_ALTO'])}, precision {pct(_po['precision_ALTO'])}).", P))
+S.append(fig("g6_limiar.png", 11.5, f"<b>Figura 6.</b> Trade-off entre Precision e Recall de ALTO conforme o limiar (previsões fora da amostra, LOEO). Baixar o limiar de 0,5 para {T_OPT:.2f} elimina os {int(_p5['falsos_negativos'])} ALTO perdidos ao custo de "
+    f"{int(_po['falsos_alarmes'] - _p5['falsos_alarmes'])} falsos alarmes adicionais; acima de 0,7 o recall cai gradualmente, para cerca de 95%, sem ganho relevante de precision. O eixo vertical começa em 90% para evidenciar as diferenças. A razão de custo 5:1 é uma suposição: a Sompo deve substituí-la por custos reais de sinistro e de inspeção."))
+
+_k = []
+_k.append(Paragraph("Score contínuo (regressão, 0-100)", H2))
+_k.append(Paragraph("A proposta do CS1 previa combinar classificação com um <b>score contínuo</b> para priorizar e ranquear equipamentos. Foram testados três regressores para prever o score diretamente das leituras brutas "
+    "(avaliação LOEO); a classe também foi derivada do score previsto pelos mesmos cortes 40 e 70.", P))
+_r = [[_hd(h) for h in ["Regressor", "MAE\n(pontos)", "RMSE\n(pontos)", "R<super>2</super>", "Acurácia da\nclasse derivada", "Recall ALTO\nderivado"]]]
+for n, r in reg.iterrows():
+    _r.append([Paragraph(n.replace("Regressao Linear", "Regressão Linear"), CELLB), f"{r['MAE']:.2f}".replace(".", ","), f"{r['RMSE']:.2f}".replace(".", ","), f"{r['R2']:.4f}".replace(".", ","), pct(r["Acuracia da classe derivada"]), pct(r["Recall ALTO derivado"])])
+_k.append(_tab(_r, [5.0*cm, 2.0*cm, 2.0*cm, 2.0*cm, 3.0*cm, 3.0*cm]))
+_b = reg["MAE"].idxmin()
+_k.append(Paragraph(f"<b>Tabela 4.</b> Regressão do score em LOEO. <b>Interpretação:</b> o melhor regressor ({_b.replace('Regressao Linear','Regressão Linear')}) erra em média {reg.loc[_b,'MAE']:.2f} ponto em uma escala de 0 a 100 (R<super>2</super> = {reg.loc[_b,'R2']:.3f}) e, ao reaplicar os cortes, "
+    f"acerta {pct(reg.loc[_b,'Acuracia da classe derivada'])} das classes. Como o score é calculado por uma fórmula quase linear, o modelo linear é o mais adequado; os erros se concentram perto das fronteiras 40 e 70.".replace(".", ",", 0), LEG))
+S.append(KeepTogether(_k))
+S.append(fig("g7_regressao.png", 8.0, "<b>Figura 7.</b> Score previsto versus score real (LOEO). Os pontos seguem a diagonal; as linhas tracejadas marcam os cortes 40 e 70. Os poucos desvios ficam junto aos cortes, onde um erro de 1 ou 2 pontos troca a classe."))
+
+S.append(Paragraph("<b>Modelo recomendado.</b> Para uso explicável, recomenda-se a <b>Regressão Logística ajustada (C=100)</b>: melhor resultado aninhado "
+    f"({pct(_g['Acc ajustado'])} de acurácia em LOEO, recall de ALTO de {pct(_g['Recall ALTO ajustado'])}), coeficientes interpretáveis e treino instantâneo, operando com o limiar {T_OPT:.2f} para o alerta ALTO. "
+    f"O <b>MLP</b> ({pct(tun.loc['MLP','Acc ajustado'])} aninhado) fica como candidato para o Passo 7. Os modelos finais estão salvos em <i>resultados/*.joblib</i> "
+    "(a Regressão Logística ajustada, com o limiar, em <i>modelo_risco_logreg_ajustado.joblib</i>).", P))
 
 # ------------------------------ 4. EVOLUÇÃO
 S += h1("4. Evolução desde a Sprint 3")
 S.append(Paragraph(SPRINT3, P))
+_c = lambda t, b=False: Paragraph(t, CELLB if b else CELL)
+S.append(Paragraph("<b>Feedbacks recebidos e como esta sprint responde.</b> O feedback do CS2 apontou que a análise de inadimplência estava desconectada do tema da Sompo e exigiu o ajuste do tema no CS3; "
+    "o CS3, apesar da nota máxima pela qualidade técnica, manteve o tema de crédito, e o avaliador recomendou realinhar dataset, alvo e interpretação ao problema do Challenge. "
+    "Esta sprint corrige esse desalinhamento e incorpora as sugestões técnicas:", P))
+_fb = [[_c("Feedback", True), _c("Resposta na Sprint 4", True)],
+ [_c("CS2/CS3: realinhar o tema ao CS1 (equipamentos agrícolas, Sompo)"), _c("Domínio reorientado: dataset, alvo (BAIXO/MEDIO/ALTO) e interpretação tratam de risco de sinistro em equipamentos agrícolas.")],
+ [_c("CS3: ajustar o limiar de classificação para priorizar o Recall"), _c("Implementado e analisado para a classe ALTO (Figura 6), com curva Precision × Recall e ponto de operação por custo.")],
+ [_c("CS3: destaque para o GridSearchCV com validação cruzada e F1"), _c("Mantido e reforçado: GridSearchCV aninhado (validação por equipamento) em seis modelos (Tabela 3).")],
+ [_c("CS3: validação estratificada e tratamento do desbalanceamento"), _c("Classes razoavelmente balanceadas aqui; a validação passou a ser por equipamento (LOEO), mais exigente que o holdout estratificado.")]]
+_tfb = Table(_fb, colWidths=[7.0*cm, 10.0*cm], repeatRows=1)
+_tfb.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#E6E6E6")), ("VALIGN", (0,0), (-1,-1), "TOP"), ("LINEBELOW", (0,0), (-1,-1), 0.25, colors.HexColor("#CCCCCC")), ("TOPPADDING", (0,0), (-1,-1), 3), ("BOTTOMPADDING", (0,0), (-1,-1), 3)]))
+S.append(_tfb); S.append(Spacer(1, 6))
 S.append(Paragraph("<b>Continuidade e mudança de escopo.</b> A Sprint 4 aproveita o <i>método</i> da Sprint 3 (mesmos três algoritmos-base, pré-processamento dentro de pipeline, métricas por classe e interpretação de variáveis), "
     "mas aplica-o a um <b>novo domínio</b>: prevenção de sinistros agrícolas para a Sompo Seguros. Não se trata de refinar o modelo de crédito, e sim de transferir e ampliar a abordagem.", P))
-_c = lambda t, b=False: Paragraph(t, CELLB if b else CELL)
+S.append(Paragraph("<b>Alinhamento com a proposta do CS1.</b>", P))
+_a = [[_c("Proposta do CS1", True), _c("Situação neste relatório", True)],
+ [_c("Classificação de risco (alto/médio/baixo)"), _c("Atendido: 3 classes com alerta em ALTO.")],
+ [_c("Regressão: score de risco 0-100"), _c("Atendido: seção 'Score contínuo' (MAE inferior a 1 ponto).")],
+ [_c("Modelos: Random Forest, XGBoost, Regressão Logística, KNN"), _c("Random Forest, Regressão Logística e KNN usados. O XGBoost não foi testado: foi substituído pelo Gradient Boosting do scikit-learn, da mesma família.")],
+ [_c("Variáveis ambientais, de geolocalização e de histórico (água, terreno, clima, GPS, sinistros anteriores)"), _c("<b>Não incluídas</b> nesta base. O modelo usa 5 variáveis de sensores IoT (temperatura, vibração, pressão do óleo, umidade, horas desde a manutenção). Lacuna declarada, listada em melhorias futuras.")],
+ [_c("Entrega: dashboard, API REST e web app"), _c("Fora do escopo deste relatório; tratados nos demais passos do Challenge.")]]
+_ta = Table(_a, colWidths=[7.0*cm, 10.0*cm], repeatRows=1)
+_ta.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#E6E6E6")), ("VALIGN", (0,0), (-1,-1), "TOP"), ("LINEBELOW", (0,0), (-1,-1), 0.25, colors.HexColor("#CCCCCC")), ("TOPPADDING", (0,0), (-1,-1), 3), ("BOTTOMPADDING", (0,0), (-1,-1), 3)]))
+S.append(_ta); S.append(Paragraph("<b>Tabela 5.</b> Aderência da Sprint 4 ao que foi proposto no CS1.", LEG))
 _ev = [[_c("Aspecto", True), _c("Sprint 3", True), _c("Sprint 4 (este relatório)", True)],
  [_c("Problema"), _c("Inadimplência em crédito pessoal"), _c("Risco de sinistro em equipamentos agrícolas (BAIXO/MEDIO/ALTO)")],
  [_c("Alvo"), _c("Binário (0/1), ~70/30"), _c("3 classes, 40,5% / 31,5% / 28,0%")],
  [_c("Dados"), _c("1.500 registros simulados, 11 variáveis"), _c("600 medições sintéticas de sensores, 5 variáveis, 10 equipamentos")],
  [_c("Modelos"), _c("Reg. Logística, Random Forest, KNN"), _c("Os três anteriores + Árvore de Decisão, Gradient Boosting, MLP, baseline e regra Lambda")],
  [_c("Validação"), _c("Holdout 80/20 estratificado"), _c("Holdout 70/30, CV-5 e leave-one-equipment-out (equipamento nunca visto)")],
- [_c("Tuning"), _c("GridSearchCV (5 folds, F1)"), _c("Não realizado: hiperparâmetros fixos (ver melhorias futuras)")],
+ [_c("Tuning"), _c("GridSearchCV (5 folds, F1)"), _c("GridSearchCV aninhado (interno por grupos, externo LOEO), F1 macro, seis modelos")],
+ [_c("Limiar de decisão"), _c("Padrão 0,5 (sugerido como próximo passo)"), _c("Ajustado para ALTO por custo (Figura 6)")],
+ [_c("Saída"), _c("Classe (inadimplente ou não)"), _c("Classe e score contínuo 0-100")],
  [_c("Desbalanceamento"), _c("class_weight='balanced'"), _c("Não necessário (classes razoavelmente balanceadas); foco em F1 macro e recall de ALTO")],
  [_c("Interpretação"), _c("Importância da RF e coeficientes da LogReg"), _c("Importância por permutação, ablação de variáveis e árvore de regras")]]
 _t = Table(_ev, colWidths=[2.8*cm, 6.0*cm, 8.2*cm], repeatRows=1)
@@ -186,25 +271,26 @@ S += bul(["<b>Base única de regras</b> (<i>regras_risco.py</i>): limites físic
           "<b>Validação robusta:</b> além do split aleatório, validação leave-one-equipment-out para medir generalização a equipamentos novos.",
           "<b>Prevenção de vazamento de dados:</b> o score foi excluído das variáveis de entrada.",
           "<b>Comparação com baseline e com a regra existente</b>, e ablação de variáveis para justificar cada sensor.",
+          "<b>Tuning aninhado, ajuste de limiar e regressão do score</b>, respondendo às sugestões do CS3 e à proposta do CS1.",
           "<b>Integração com as demais disciplinas:</b> as mesmas regras e nomes alimentam o sensor (ESP32), o notebook, o grafo Neo4j e a Step Function na AWS."])
 
 # ------------------------------ 5. CONCLUSÃO
 S += h1("5. Conclusão e melhorias futuras")
-S.append(Paragraph("<b>Conclusão.</b> Modelos de Machine Learning treinados apenas com leituras brutas reproduzem a classificação de risco com 91% a 98% de acurácia, "
-    "mesmo em equipamentos nunca vistos, e identificam ao menos 97,6% dos casos ALTO (98,8% ou mais nos modelos recomendados). Frente à regra baseada apenas em temperatura (cerca de 81%), o ganho é de 15 a 17 p.p. "
+S.append(Paragraph("<b>Conclusão.</b> Modelos de Machine Learning treinados apenas com leituras brutas reproduzem a classificação de risco com 91% a 98,7% de acurácia, "
+    "mesmo em equipamentos nunca vistos (98,7% na Regressão Logística ajustada), e identificam ao menos 97,6% dos casos ALTO (100% com o limiar ajustado para 0,15). Frente à regra baseada apenas em temperatura (cerca de 81%), o ganho é de 15 a 17 p.p. "
     "O principal resultado qualitativo é que os modelos 'descobriram' sozinhos quais sensores importam, o que reforça a coerência do desenho do score.", P))
 S.append(Paragraph("<b>Limitações.</b>", P))
 S += bul(["<b>Dados sintéticos e rótulo derivado:</b> a classe é calculada por regra; os modelos aprendem a regra, não a probabilidade real de sinistro. Em produção, a regra continua sendo a referência auditável e o modelo, um complemento.",
           "<b>Erros de borda:</b> sem ruído de rótulo, o erro residual (2% a 9%) vem das fronteiras 40 e 70, e não de falhas conceituais.",
-          "<b>Amostra pequena:</b> 600 linhas e 10 equipamentos; as diferenças entre os melhores modelos estão dentro da variação da validação cruzada.",
+          "<b>Amostra pequena:</b> 600 linhas e 10 equipamentos; as diferenças entre os melhores modelos estão dentro da variação da validação cruzada. Ganhos de tuning e de limiar foram medidos em dados sintéticos e podem não se repetir em dados reais.",
           "<b>Correlação com o tempo:</b> as horas desde a manutenção crescem ao longo da série de cada equipamento; em dados reais seria necessário validar por período (treino no passado, teste no futuro)."])
 S.append(Paragraph("<b>Melhorias futuras.</b>", P))
 S += bul(["Treinar com <b>histórico real de sinistros e manutenções corretivas</b> da Sompo, prevendo falha em horizonte de dias (rótulo externo), com métricas de custo (falso negativo vs falso positivo).",
-          "Reaplicar o <b>GridSearchCV</b> da Sprint 3 (regularização C, k, n_estimators e max_depth) aos modelos desta sprint, que usaram hiperparâmetros padrão.",
+          "Incorporar as variáveis <b>ambientais, de geolocalização e de histórico</b> previstas no CS1 (proximidade de água, terreno, clima, GPS, sinistros anteriores) e testar o XGBoost.",
           "Adicionar <b>detecção de anomalias</b> (por exemplo, Isolation Forest) para falhas fora do padrão das regras.",
-          "Calibrar as probabilidades e definir limiares de alerta por custo; monitorar <i>drift</i> dos sensores e reexecutar o treino periodicamente.",
+          "Substituir a razão de custo hipotética (5:1) pelos custos reais de sinistro e de inspeção da Sompo ao definir o limiar; monitorar <i>drift</i> dos sensores e reexecutar o treino periodicamente.",
           "Embarcar a Regressão Logística (poucos coeficientes) no gateway do equipamento; levar o MLP para a nuvem (Passo 7)."])
 S.append(Spacer(1, 6))
-S.append(Paragraph("<b>Reprodutibilidade.</b> <i>python gerar_dataset.py</i> (semente 241), depois <i>python treinar_modelos.py</i> e <i>python gerar_relatorio_pdf.py</i>. "
+S.append(Paragraph("<b>Reprodutibilidade.</b> <i>python gerar_dataset.py</i> (semente 241), depois <i>python treinar_modelos.py</i>, <i>python ajuste_modelos.py</i> (tuning, limiar e regressão) e <i>python gerar_relatorio_pdf.py</i>. "
                    f"Código, dados e resultados: {GITHUB}.", P))
 doc.build(S); print("PDF gerado")
