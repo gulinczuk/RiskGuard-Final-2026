@@ -14,6 +14,7 @@ Este repositório traz as regras de risco, o dataset sintético e a comparação
 | `test_regras.py` | Testes automatizados das regras |
 | `gerar_dataset.py` | Gera os CSVs em `dados/` (seed 241, reprodutível) |
 | `treinar_modelos.py` | Treina e compara 8 modelos; gera métricas, gráficos e modelos salvos em `resultados/` |
+| `ajuste_modelos.py` | GridSearchCV aninhado, ajuste do limiar de ALTO e regressão do score (usa `dados/` e `resultados/`) |
 | `gerar_relatorio_pdf.py` | Gera o relatório técnico `RiskGuard_Relatorio_ML_Sprint4.pdf` |
 | `tema_riskguard.py` | Cores e tema dos gráficos |
 | `dados/` | clientes, equipamentos, sensores, medicoes (600), medicoes_neo4j (30), leituras_invalidas (7) |
@@ -26,6 +27,7 @@ pip install -r requirements.txt
 python gerar_dataset.py
 python test_regras.py
 python treinar_modelos.py
+python ajuste_modelos.py   # tuning aninhado leva alguns minutos; apague resultados/tuning_aninhado.csv para refazer
 python gerar_relatorio_pdf.py
 ```
 
@@ -43,8 +45,9 @@ Classes: score < 40 BAIXO | 40 a 69,99 MEDIO | >= 70 ALTO. Alerta quando ALTO. L
 | Random Forest | 95,3% |
 | Regressão Logística | 96,3% |
 | MLP (32-16) | 97,8% |
+| **Regressão Logística ajustada (C=100, tuning aninhado)** | **98,7%** |
 
-Recall da classe ALTO: 97,6% a 100%. Detalhes e interpretação no PDF.
+Recall da classe ALTO: 97,6% a 100%. Com o limiar de decisão ajustado para 0,15, o recall de ALTO chega a 100% (custo hipotético 5:1). Regressão do score: MAE inferior a 1 ponto (R2 = 0,997). Detalhes e interpretação no PDF.
 
 ## Limitações
 Dados 100% sintéticos e classe derivada do score por regra: os modelos aprendem a regra, não a probabilidade real de sinistro.
